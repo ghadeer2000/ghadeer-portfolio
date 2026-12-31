@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghadeer Nedal &mdash; لوحة التحكم والإحصائيات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- Login Gate -->
+  <section class="adm-login-screen" id="admLoginScreen">
+    <div class="adm-login-card">
+      <div class="adm-logo-badge">GN</div>
+      <h1>لوحة التحكم الخاصة</h1>
+      <p>أدخلي كلمة السر للدخول إلى الإحصائيات وإدارة البورتفوليو</p>
+      <form id="admLoginForm">
+        <div class="adm-field">
+          <input type="password" class="adm-input" id="admPinInput" placeholder="كلمة السر..." autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="adm-btn" style="width:100%;">دخول للوحة التحكم</button>
+      </form>
+      <p id="admLoginError" style="color:#ff6b6b;margin-top:12px;display:none;">كلمة السر غير صحيحة!</p>
+    </div>
+  </section>
+
+  <!-- Main Dashboard App -->
+  <div class="adm-app" id="admApp">
+    <aside class="adm-sidebar">
+      <div class="adm-brand">
+        <h2>Ghadeer Studio</h2>
+        <span>لوحة التحكم والإحصائيات</span>
+      </div>
+
+      <button type="button" class="adm-nav-btn active" data-panel="analytics">الإحصائيات والزوار</button>
+      <button type="button" class="adm-nav-btn" data-panel="content">إدارة العناصر والأقسام</button>
+      <button type="button" class="adm-nav-btn" data-panel="add">إضافة تصميم / ريل جديد</button>
+      <button type="button" class="adm-nav-btn" data-panel="texts">تعديل النصوص والمعلومات</button>
+      <button type="button" class="adm-nav-btn" data-panel="settings">الإعدادات والنسخ الاحتياطي</button>
+
+      <div class="adm-sidebar-footer">
+        <a href="index.html" target="_blank" class="adm-btn-sec">معاينة الموقع</a>
+        <a href="index.html?edit=1" target="_blank" class="adm-btn">تعديل مباشر داخل الموقع</a>
+      </div>
+    </aside>
+
+    <main class="adm-main">
+      <div class="adm-topbar">
+        <h1 id="admPanelTitle">الإحصائيات والزوار</h1>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="adm-btn-sec" id="admRefreshBtn">تحديث البيانات</button>
+        </div>
+      </div>
+
+      <!-- PANEL 1: ANALYTICS -->
+      <section class="adm-panel active" data-panel="analytics">
+        <div class="adm-kpi-grid">
+          <div class="adm-kpi-card">
+            <span class="adm-kpi-label">إجمالي الزيارات والمشاهدات</span>
+            <span class="adm-kpi-value" id="kpiTotalVisits">0</span>
+            <span class="adm-kpi-sub">Page Views</span>
+          </div>
+          <div class="adm-kpi-card">
+            <span class="adm-kpi-label">عدد الزوار الفريدين</span>
+            <span class="adm-kpi-value" id="kpiUniqueVisitors">0</span>
+            <span class="adm-kpi-sub">Unique Visitors</span>
+          </div>
+          <div class="adm-kpi-card">
+            <span class="adm-kpi-label">متوسط مدة البقاء بالموقع</span>
+            <span class="adm-kpi-value" id="kpiAvgDuration">0 ث</span>
+            <span class="adm-kpi-sub" id="kpiTotalDuration">الإجمالي: 0 ث</span>
+          </div>
+          <div class="adm-kpi-card">
+            <span class="adm-kpi-label">نقرات التواصل (واتساب / إيميل)</span>
+            <span class="adm-kpi-value" id="kpiContactClicks">0</span>
+            <span class="adm-kpi-sub">Contact Interactions</span>
+          </div>
+          <div class="adm-kpi-card">
+            <span class="adm-kpi-label">مشاهدات الريلز والمنشورات</span>
+            <span class="adm-kpi-value" id="kpiMediaOpens">0</span>
+            <span class="adm-kpi-sub">Reels, Posts &amp; Projects</span>
+          </div>
+        </div>
+
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <h3>أكثر المنشورات والريلز والتصاميم فتحاً ومشاهدة</h3>
+            <div class="adm-list" id="admTopItemsList"></div>
+          </div>
+
+          <div class="adm-card">
+            <h3>تفاصيل نقرات التواصل والأجهزة</h3>
+            <div class="adm-list" id="admContactBreakdown"></div>
+            <div class="adm-list" id="admDevicesList" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h3 style="margin:0;">سجل الزوار المباشر (مين دخل، مدة البقاء، وماذا فتح)</h3>
+            <button type="button" class="adm-btn-danger" id="admClearStatsBtn">تصفير الإحصائيات</button>
+          </div>
+          <div class="adm-table-wrap">
+            <table class="adm-table">
+              <thead>
+                <tr>
+                  <th>معرّف الزائر</th>
+                  <th>وقت الدخول</th>
+                  <th>الجهاز والمتصفح</th>
+                  <th>المنطقة الزمنية / المصدر</th>
+                  <th>مدة البقاء</th>
+                  <th>ما تم فتحه والضغط عليه</th>
+                </tr>
+              </thead>
+              <tbody id="admSessionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: MANAGE CONTENT & SECTIONS -->
+      <section class="adm-panel" data-panel="content">
+        <div class="adm-card">
+          <h3>إظهار / إخفاء أقسام الموقع بالكامل</h3>
+          <div id="admSectionsToggle" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+        </div>
+
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <h3 style="margin:0;">جميع التصاميم والريلز والمشاريع (تعديل / حذف / استعادة)</h3>
+            <select class="adm-select" id="admFilterSection" style="width:240px;">
+              <option value="all">جميع الأقسام</option>
+              <option value="social">Social Media &amp; Ad Creatives</option>
+              <option value="boards">Full Campaign Boards</option>
+              <option value="print">Print &amp; Brand Collateral</option>
+              <option value="reels">Reels &amp; Video (YouTube)</option>
+              <option value="stories">Vertical Stories</option>
+              <option value="projects">Selected Works</option>
+            </select>
+          </div>
+          <div class="adm-items-grid" id="admAllItemsGrid"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: ADD NEW DESIGN / VIDEO -->
+      <section class="adm-panel" data-panel="add">
+        <div class="adm-card" style="max-width:680px;">
+          <h3>إضافة تصميم جديد أو فيديو ريل أو رابط يوتيوب</h3>
+          <div class="adm-field">
+            <label class="adm-label" for="admAddSection">القسم المستهدف</label>
+            <select class="adm-select" id="admAddSection">
+              <option value="social">Social Media &amp; Ad Creatives</option>
+              <option value="boards">Full Campaign Boards</option>
+              <option value="print">Print &amp; Brand Collateral</option>
+              <option value="reels">Reels &amp; Video (YouTube / فيديو)</option>
+              <option value="stories">Vertical Stories Showcase</option>
+              <option value="projects">Selected Works (المشاريع)</option>
+            </select>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="admAddTitle">العنوان / الوصف القصير</label>
+            <input type="text" class="adm-input" id="admAddTitle" placeholder="مثال: حملة سلة جو الجديدة">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="admAddBrand">البراند / التصنيف</label>
+            <input type="text" class="adm-input" id="admAddBrand" placeholder="مثال: Salla Go / Big Cola">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="admAddFile">رفع صورة أو فيديو من الجهاز</label>
+            <input type="file" class="adm-input" id="admAddFile" accept="image/*,video/*">
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="admAddUrl">أو رابط مباشر (رابط YouTube Shorts أو رابط صورة)</label>
+            <input type="text" class="adm-input" id="admAddUrl" placeholder="https://youtube.com/shorts/... أو images/...">
+          </div>
+          <div class="adm-field" id="admAddDescWrap" style="display:none;">
+            <label class="adm-label" for="admAddDesc">وصف المشروع</label>
+            <textarea class="adm-textarea" id="admAddDesc" rows="3"></textarea>
+          </div>
+          <div class="adm-field">
+            <label class="adm-label" for="admAddPos">مكان الإضافة</label>
+            <select class="adm-select" id="admAddPos">
+              <option value="start">في البداية (أول عنصر)</option>
+              <option value="end">في النهاية</option>
+            </select>
+          </div>
+          <button type="button" class="adm-btn" id="admAddSubmitBtn">+ إضافة للموقع فوراً</button>
+        </div>
+      </section>
+
+      <!-- PANEL 4: EDIT TEXTS -->
+      <section class="adm-panel" data-panel="texts">
+        <div class="adm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0 0 4px;">تعديل نصوص الموقع بالكامل</h3>
+              <span style="font-size:0.82rem;color:var(--adm-muted);">يمكنك تعديل أي نص هنا مباشرة، أو الضغط على "تعديل مباشر داخل الموقع" واستخدام الاختصار Ctrl + G.</span>
+            </div>
+            <a href="index.html?edit=1" target="_blank" class="adm-btn">تعديل مباشر على الصفحة (Ctrl + G)</a>
+          </div>
+          <div id="admTextsList" class="adm-list"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 5: SETTINGS & BACKUP -->
+      <section class="adm-panel" data-panel="settings">
+        <div class="adm-two-col">
+          <div class="adm-card">
+            <h3>تغيير كلمة السر</h3>
+            <div class="adm-field">
+              <label class="adm-label" for="admNewPin">كلمة السر الجديدة</label>
+              <input type="password" class="adm-input" id="admNewPin" placeholder="أدخلي كلمة سر جديدة...">
+            </div>
+            <button type="button" class="adm-btn" id="admSavePinBtn">حفظ كلمة السر</button>
+          </div>
+
+          <div class="adm-card">
+            <h3>مزامنة الإحصائيات السحابية (اختياري للنشر أونلاين)</h3>
+            <p style="font-size:0.8rem;color:var(--adm-muted);line-height:1.6;">
+              عند نشر الموقع على الإنترنت، يمكنكِ وضع رابط Firebase Realtime Database (مثل <code>https://your-app.firebaseio.com</code>) لتجميع إحصائيات الزوار من جميع الأجهزة والهواتف هنا.
+            </p>
+            <div class="adm-field">
+              <input type="text" class="adm-input" id="admCloudUrl" placeholder="https://your-project.firebaseio.com">
+            </div>
+            <button type="button" class="adm-btn-sec" id="admSaveCloudBtn">حفظ رابط المزامنة</button>
+          </div>
+        </div>
+
+        <div class="adm-card">
+          <h3>النسخ الاحتياطي واستعادة الإعدادات</h3>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="adm-btn" id="admExportBtn">تحميل نسخة احتياطية (JSON)</button>
+            <label class="adm-btn-sec" style="cursor:pointer;">
+              استيراد نسخة احتياطية (JSON)
+              <input type="file" id="admImportFile" accept=".json,application/json" style="display:none;">
+            </label>
+            <button type="button" class="adm-btn-danger" id="admResetAllBtn">إعادة ضبط كل التعديلات للوضع الافتراضي</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit Item Modal -->
+  <div id="admEditModal" style="display:none;position:fixed;inset:0;z-index:9990;background:rgba(6,2,14,0.78);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px;">
+    <div class="adm-card" style="width:min(480px,100%);max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;">تعديل العنصر (الصورة والنص)</h3>
+        <button type="button" class="adm-btn-danger" id="admEditCloseBtn">&times;</button>
+      </div>
+      <div class="adm-field">
+        <label class="adm-label" for="admEditTitle">العنوان</label>
+        <input type="text" class="adm-input" id="admEditTitle">
+      </div>
+      <div class="adm-field">
+        <label class="adm-label" for="admEditBrand">البراند / التصنيف</label>
+        <input type="text" class="adm-input" id="admEditBrand">
+      </div>
+      <div class="adm-field" id="admEditDescWrap">
+        <label class="adm-label" for="admEditDesc">الوصف</label>
+        <textarea class="adm-textarea" id="admEditDesc" rows="3"></textarea>
+      </div>
+      <div class="adm-field">
+        <label class="adm-label" for="admEditFile">رفع صورة جديدة من الجهاز (اختياري)</label>
+        <input type="file" class="adm-input" id="admEditFile" accept="image/*">
+      </div>
+      <div class="adm-field">
+        <label class="adm-label" for="admEditMediaUrl">أو رابط الصورة / رابط YouTube Shorts</label>
+        <input type="text" class="adm-input" id="admEditMediaUrl" placeholder="اتركيه فارغاً للإبقاء على الحالي">
+      </div>
+      <button type="button" class="adm-btn" id="admEditSaveBtn" style="width:100%;">حفظ التعديلات</button>
+    </div>
+  </div>
+
+  <div class="adm-toast" id="admToast"></div>
+  <script src="js/admin.js"></script>
+</body>
+</html>
